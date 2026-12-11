@@ -1,0 +1,23 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+
+    <!-- Soft glow ring -->
+    <path
+        android:fillColor="#00000000"
+        android:strokeColor="#33FFFFFF"
+        android:strokeWidth="2"
+        android:pathData="M54,54m-30,0a30,30 0,1 1,60 0a30,30 0,1 1,-60 0" />
+
+    <!-- First skip arrow (white) -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M35,37 L57,54 L35,71 Z" />
+
+    <!-- Second skip arrow (coral) -->
+    <path
+        android:fillColor="#FF5A5F"
+        android:pathData="M55,37 L77,54 L55,71 Z" />
+</vector>

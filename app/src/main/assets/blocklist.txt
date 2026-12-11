@@ -1,0 +1,16 @@
+# Bundled fallback list of ad / tracker domains (the app also downloads a larger public list daily).
+doubleclick.net
+googlesyndication.com
+googleadservices.com
+adservice.google.com
+pagead2.googlesyndication.com
+googleads.g.doubleclick.net
+static.doubleclick.net
+ad.doubleclick.net
+2mdn.net
+moatads.com
+adsystem.com
+adnxs.com
+taboola.com
+outbrain.com
+scorecardresearch.com

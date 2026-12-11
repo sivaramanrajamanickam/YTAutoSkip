@@ -5,6 +5,7 @@ import android.app.Activity
 import android.app.PictureInPictureParams
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.content.res.Configuration
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
@@ -12,6 +13,7 @@ import android.util.Rational
 import android.view.View
 import android.view.ViewGroup
 import android.webkit.CookieManager
+import android.webkit.JavascriptInterface
 import android.webkit.WebChromeClient
 import android.webkit.WebResourceRequest
 import android.webkit.WebResourceResponse
@@ -25,6 +27,7 @@ class MainActivity : Activity() {
     private lateinit var root: FrameLayout
     private lateinit var webView: WebView
     private var customView: View? = null
+    @Volatile private var playing = false
     private var customViewCallback: WebChromeClient.CustomViewCallback? = null
 
     private val script: String by lazy {
@@ -37,7 +40,7 @@ class MainActivity : Activity() {
         AdBlocklist.init(applicationContext)
 
         root = FrameLayout(this)
-        webView = WebView(this)
+        webView = BackgroundWebView(this)
         root.addView(
             webView,
             FrameLayout.LayoutParams(
@@ -54,6 +57,7 @@ class MainActivity : Activity() {
             // Look like regular mobile Chrome instead of an embedded WebView
             userAgentString = userAgentString.replace("; wv", "").replace("Version/4.0 ", "")
         }
+        webView.addJavascriptInterface(Bridge(), "AndroidBridge")
         CookieManager.getInstance().setAcceptCookie(true)
         CookieManager.getInstance().setAcceptThirdPartyCookies(webView, true)
 
@@ -134,12 +138,27 @@ class MainActivity : Activity() {
 
     // Home button / switching apps while a video is fullscreen -> floating window
     override fun onUserLeaveHint() {
-        if (customView != null && Build.VERSION.SDK_INT >= 26) {
+        if ((customView != null || playing) && Build.VERSION.SDK_INT >= 26) {
             enterPictureInPictureMode(
                 PictureInPictureParams.Builder()
                     .setAspectRatio(Rational(16, 9))
                     .build()
             )
+        }
+    }
+
+    // Make the video fill the small window while in picture-in-picture
+    override fun onPictureInPictureModeChanged(isInPictureInPictureMode: Boolean, newConfig: Configuration) {
+        super.onPictureInPictureModeChanged(isInPictureInPictureMode, newConfig)
+        webView.evaluateJavascript(
+            "window.__ytPip && window.__ytPip($isInPictureInPictureMode)", null
+        )
+    }
+
+    inner class Bridge {
+        @JavascriptInterface
+        fun playing(isPlaying: Boolean) {
+            playing = isPlaying
         }
     }
 
@@ -163,5 +182,15 @@ class MainActivity : Activity() {
         stopService(Intent(this, KeepAliveService::class.java))
         webView.destroy()
         super.onDestroy()
+    }
+}
+
+/**
+ * WebView that ignores "window hidden" signals, so audio and video keep playing
+ * when the app is in the background.
+ */
+class BackgroundWebView(context: android.content.Context) : WebView(context) {
+    override fun onWindowVisibilityChanged(visibility: Int) {
+        if (visibility != View.GONE) super.onWindowVisibilityChanged(visibility)
     }
 }

@@ -12,6 +12,44 @@
     });
   } catch (e) {}
 
+  // Tell the app whether a video is playing (used to decide when to open the floating window).
+  function report(on) {
+    try { if (window.AndroidBridge) window.AndroidBridge.playing(on); } catch (e) {}
+  }
+  ['play', 'playing'].forEach(function (ev) {
+    document.addEventListener(ev, function (e) {
+      if (e.target && e.target.tagName === 'VIDEO') report(true);
+    }, true);
+  });
+  ['pause', 'ended'].forEach(function (ev) {
+    document.addEventListener(ev, function (e) {
+      if (e.target && e.target.tagName === 'VIDEO') report(false);
+    }, true);
+  });
+
+  // Don't let YouTube react to the app losing focus.
+  ['blur', 'pagehide', 'freeze'].forEach(function (ev) {
+    window.addEventListener(ev, function (e) { e.stopImmediatePropagation(); }, true);
+  });
+
+  // Called by the app when the floating window opens or closes: make the video fill it.
+  window.__ytPip = function (on) {
+    var id = '__ytpip';
+    var el = document.getElementById(id);
+    if (on) {
+      if (!el) {
+        el = document.createElement('style');
+        el.id = id;
+        el.textContent = 'video{position:fixed!important;top:0!important;left:0!important;' +
+          'width:100vw!important;height:100vh!important;z-index:2147483647!important;' +
+          'object-fit:contain!important;background:#000!important}body{overflow:hidden!important}';
+        document.documentElement.appendChild(el);
+      }
+    } else if (el) {
+      el.remove();
+    }
+  };
+
   // 2. Hide banner / overlay / feed ads.
   var HIDE = [
     '#masthead-ad', 'ytd-ad-slot-renderer', 'ytd-in-feed-ad-layout-renderer',

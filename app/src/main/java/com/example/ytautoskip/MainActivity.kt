@@ -31,11 +31,6 @@ class MainActivity : Activity() {
         assets.open("autoskip.js").bufferedReader().use { it.readText() }
     }
 
-    private val allowedHosts = listOf(
-        "youtube.com", "youtu.be", "google.com", "gstatic.com",
-        "googlevideo.com", "ytimg.com", "googleapis.com"
-    )
-
     @SuppressLint("SetJavaScriptEnabled")
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -67,10 +62,10 @@ class MainActivity : Activity() {
                 view: WebView,
                 request: WebResourceRequest
             ): Boolean {
-                val host = request.url.host ?: return false
-                if (allowedHosts.any { host == it || host.endsWith(".$it") }) return false
-                startActivity(Intent(Intent.ACTION_VIEW, request.url))
-                return true
+                // Keep every web link inside this app. Block intent:, vnd.youtube: and similar
+                // links so Chrome or the YouTube app never opens by itself.
+                val scheme = request.url.scheme ?: return false
+                return !(scheme == "http" || scheme == "https")
             }
 
             // Drop requests to known ad servers
